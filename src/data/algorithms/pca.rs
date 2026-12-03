@@ -89,10 +89,8 @@ impl DataSource {
             let mut scores = vec![0.0; feature_count];
             for (eigenvalue, eigenvector) in components {
                 let explained_variance = eigenvalue / total_variance;
-
                 for feature in 0..feature_count {
                     let loading = eigenvector[feature];
-
                     scores[feature] += explained_variance * loading * loading;
                 }
             }
