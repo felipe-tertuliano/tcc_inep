@@ -7,7 +7,11 @@ Este trabalho propõe o desenvolvimento de um mecanismo analítico para identifi
 
 ## Artigo
 
-O artigo desenvolvido por esse projeto pode ser encontrado em [article](article), e seu PDF em [article/main.pdf](article/main.pdf)
+O artigo desenvolvido junto desse projeto pode ser encontrado em [article](article), e seu PDF em [article/main.pdf](article/main.pdf)
+
+## Apresentação
+
+A apresentação do artigo e do projeto está presente em [presentation](presentation), e seu PDF em [presentation/main.pdf](presentation/main.pdf)
 
 ## Código
 
