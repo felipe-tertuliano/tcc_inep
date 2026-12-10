@@ -5,9 +5,9 @@
 \usepackage{graphicx,url}
 \usepackage{sbc-template}
 \usepackage{amsmath}
-\usepackage{mermaid}
 \usepackage{comment}
 \usepackage{makecell}
+\usepackage{float}
 
 \urlstyle{same}
 
@@ -65,42 +65,11 @@ Analisado os documentos da base do ENEM 2024 \cite{misc:micro_enem} foi identifi
 
 Na metodologia foi utilizado o processo \textit{Knowledge Discovery in Databases} (\textit{KDD}) \cite{article:kdd}, no qual se divide a mineração dos dados em etapas, cada uma com um objetivo, a fim de melhorar a transformação de dados em informação, conhecimento e, enfim, em ação. Essa sessão será dividida em cinco subseções, cada uma representando e desenvolvendo uma parte do processo \textit{KDD}, a saber: 1. Seleção, 2. Pre-processamento, 3. Transformação, 4. Mineração e 5. Interpretação.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
-\begin{mermaid}
-flowchart LR
-  D1@{ shape: cyl, label: "Dados" }
-  P1@{ shape: rect, label: "#1 Seleção" }
-  D2@{ shape: lin-cyl, label: "Dados\nSelecionados" }
-  P2@{ shape: rect, label: "#2 Pré-processamento" }
-  D3@{ shape: docs, label: "Dados\nPré-processados" }
-  P3@{ shape: rect, label: "#3 Transformação" }
-  D4@{ shape: docs, label: "Dados\nTransformados" }
-  P4@{ shape: rect, label: "#4 Mineração" }
-  D5@{ shape: doc, label: "Padrões" }
-  P5@{ shape: rect, label: "#5 Interpretação" }
-  D6@{ shape: tri, label: "Conhecimentos" }
-
-  D1 --> P1 --> D2 --> P2 --> D3 --> P3 --> D4 --> P4 --> D5 --> P5 --> D6
-
-  classDef p fill:#7BA7D0,stroke:#4A7AA9,color:#1a1a1a,stroke-width:1px
-  classDef d1 fill:#D98F8F,stroke:#B56565,color:#1a1a1a,stroke-width:1px
-  classDef d2 fill:#CD9F7A,stroke:#A87D5A,color:#1a1a1a,stroke-width:1px
-  classDef d3 fill:#BDB06F,stroke:#978D4F,color:#1a1a1a,stroke-width:1px
-  classDef d4 fill:#A4BA6B,stroke:#7E944B,color:#1a1a1a,stroke-width:1px
-  classDef d5 fill:#8DC07A,stroke:#6A9657,color:#1a1a1a,stroke-width:1px
-  classDef d6 fill:#7CC08C,stroke:#559662,color:#1a1a1a,stroke-width:1px
-
-  class P1,P2,P3,P4,P5 p
-  class D1 d1
-  class D2 d2
-  class D3 d3
-  class D4 d4
-  class D5 d5
-  class D6 d6
-\end{mermaid}
+\includegraphics[width=1\textwidth]{images/kdd.png}
 \caption{Diagrama baseado no processo \textit{KDD} \cite{article:kdd}}
-\label{fig:kdd}
+\label{fig:fig:kdd}
 \end{figure}
 
 Foi iniciada a produção de uma ferramenta na linguagem de programação \textit{Rust} \cite{misc:rust_lang} com um repositório \cite{misc:proj_repo} no \textit{GitHub} \cite{misc:github_repo} para o versionamento e a \textit{IDE VSCode} \cite{misc:vscode_ide} para o desenvolvimento. Ao se referir ao código foram escolhidas um conjunto de bibliotecas em \textit{Rust} \cite{misc:rust_lang} que atendem as necessidades técnicas: 1. \textit{Slint} \cite{misc:slint_lib} para a interface e 2. \textit{Tokio} \cite{misc:tokio_lib} para códigos assíncronos e paralelos. Entendendo que o projeto deve suportar todas as etapas do \textit{KDD}, está sujeito a mudanças e deve permitir possíveis extensões à depender de futuras pesquisas, optou-se pelo uso da arquitetura em N camadas \cite{book:n_layers} com os princípios \textit{SOLID} \cite{misc:solid}.
@@ -123,6 +92,8 @@ Ao analisar os dados do Censo Escolar \cite{misc:micro_escolas} encontramos uma 
 Para um melhor entendimento dos recortes SE decidiu-se por agrupar as escolas para que seja possível identificar os conjuntos com indicadores desfavorável. Dado que sem contexto a nota do exame não permite uma visão completa dos fatores externos que podem influência-la, com esse contexto (conjuntos ou \text{clusters}) podemos selecionar as instituições com desempenho realmente excepcional no exame (\textit{outliers}). O algoritmo \textit{K-Means++} \cite{article:kmeanspp} foi selecionado para a agrupação de forma não supervisionada, diferente do clássico \textit{K-Means} as sementes são indicadas de maneira estratégica baseado em estatística, garantindo resultados mais consistentes. Em sua execução os campos obtidos na etapa de transformação (sessão \ref{sec:me_trasf}) com o algoritmo \textit{PCA} adaptado foram a base dos valores usados no calculo dos \text{clusters}.
 
 Após a definição dos \textit{clusters} pelo \textit{K-Means++}, é necessário obter as escolas consideradas \textit{outliers} em cada grupo. Entendendo que a proposta tem como foco a capacitação em Tecnologias da Informação e Comunicação (TIC) foram escolhidas as provas de Linguagens e Códigos e de Matemática, encontradas nos campos "NU\_NOTA\_LC" e "NU\_NOTA\_MT" respectivamente, na base de dados do ENEM \cite{misc:micro_enem}. Para avaliar ambas as áreas consideramos que a nota de um aluno $i$ ($x_i$) é dada pela soma dos dois campos citados anteriormente.
+
+\pagebreak
 
 \begin{equation}
 x_i = NU\_NOTA\_LC_i + NU\_NOTA\_MT_i
@@ -152,12 +123,12 @@ Por fim, uma escola $e$ é classificada como \textit{outlier} do \textit{cluster
 
 Seguindo a proposta e metodologia, deve ser desenvolvida uma interface gráfica de fácil utilização, capaz de ser executado de forma relativamente rápida em computadores de uso geral e exibir os dados obtidos pela mineração. Assim, foi escolhida a biblioteca \textit{Slint} \cite{misc:slint_lib}, uma ferramenta pouco intrusiva para códigos \textit{Rust} que atende às demandas do projeto. Como pode ser visto na figura \ref{fig:project_ui} foi implementado: 1. Links de acesso as bases de dados utilizadas na mineração, 2. Campos de hiper-parâmetros para os algoritmos \textit{PCA} e \textit{K-Means++}, 3. Botão de executar e barra de progresso para acompanhamento da exceção, 4. Tabela de exibição dos resultados obtidos com botões para baixar esses dados e os \textit{clusters} identificados e 5. \textit{Display} para limpar arquivos gerados pelas etapas intermediárias e finais do processamento.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=.245\textwidth]{images/ui_print1.png}
-\includegraphics[width=.245\textwidth]{images/ui_print2.png}
-\includegraphics[width=.245\textwidth]{images/ui_print3.png}
-\includegraphics[width=.245\textwidth]{images/ui_print4.png}
+\includegraphics[width=.45\textwidth]{images/ui_print1.png}
+\includegraphics[width=.25\textwidth]{images/ui_print3.png}\\
+\includegraphics[width=.45\textwidth]{images/ui_print2.png}
+\includegraphics[width=.25\textwidth]{images/ui_print4.png}
 \caption{Interface do projeto desenvolvida em \textit{Rust} \cite{misc:rust_lang} com \textit{Slint} \cite{misc:slint_lib}}
 \label{fig:project_ui}
 \end{figure}
@@ -193,46 +164,52 @@ Antes da geração dos resultados foi necessário a definição dos valores padr
 
 Após a exceção das $215.545$ escolas, $21.093$ foram selecionadas aptas, em que cada uma foi associada a um dos seis \textit{clusters} como pode ser observado na tabela \ref{tab:res_clusters}. Tais \textit{clusters} foram analisados com base em características em comum e descritos da seguinte forma: 1. Escolas Regulares (\textit{cluster 0}), 2. Instituto Técnico de Excelência (\textit{cluster 1}), 3. Rede Técnica (\textit{cluster 2}), 4. \textit{Outlier} contendo somente o Programa de Ensino de Jovens e Adultos de Poção de Pedras - MA (\textit{cluster 3}), 5. Grande Centro (\textit{cluster 4}) e 6. \textit{Outlier} contendo escolas de AL com ensino noturno.
 
+\pagebreak
+
 Para o \textit{cluster 0} (Escolas Regulares) seu indicador mais marcante foi a quantidade de elementos no conjunto, representando $73\%$ do total, o que indica que existe uma hegemonia em relação à demografia e à estrutura das escolas publicas de ensino médio no Brasil. No \textit{cluster 1} (Instituto Técnico de Excelência) identificou-se que $74,1\%$ (figura \ref{fig:res_global_in}) exigem processo seletivo, $100\%$ possuem educação profissionalizante e, como observado na figura \ref{fig:res_global_se}, contém os melhores indicadores socioeconômicos na infraestrutura.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=.7\textwidth]{images/res_global_in.png}
-\caption{Indicadores socioeconômicos de ingresso agrupados por \textit{cluster}}
+\includegraphics[width=1\textwidth]{images/res_global_in.png}
+\caption{Indicadores socioeconômicos de ingresso agrupados por \textit{cluster} (desconsiderando os \textit{cluster} 3 e 5 identificados como \textit{outliers})}
 \label{fig:res_global_in}
 \end{figure}
 
 O \textit{cluster 2} (Rede Técnica Federal) se assemelha ao \textit{cluster 1}, em que $65\%$ (figura \ref{fig:res_global_in}) têm processo seletivo e $100\%$ também possuem educação profissionalizante, entretanto possuem indicadores na infraestrutura e maior número de reserva de vagas (figura \ref{fig:res_global_in}). Para o \textit{cluster 4} (Grande Centro) pode se traçar um paralelo com um \textit{cluster 0}, mas com maior destaque na presença da EJA (Educação de Jovens e Adultos) e um recorte mais marcante nos grupos étnico-raciais e quantidade de alunos por instituição (figuras \ref{fig:res_global_in} e \ref{fig:res_global_er}). Nos \textit{clusters 3} e \textit{5}, a quantidade de elementos, além de ínfima em relação aos outros conjuntos, também representa casos específicos, que poderiam equivocadamente ser classificados como outliers. Optou-se, portanto, por não incluí-los nos gráficos e comparações.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=.7\textwidth]{images/res_global_se.png}
-\caption{Indicadores socioeconômicos de infraestrutura agrupados por \textit{cluster}}
+\includegraphics[width=1\textwidth]{images/res_global_se.png}
+\caption{Indicadores socioeconômicos de infraestrutura agrupados por \textit{cluster} (desconsiderando os \textit{cluster} 3 e 5 identificados como \textit{outliers})}
 \label{fig:res_global_se}
 \end{figure}
 
 Ao analisar os indicadores socioeconômicos de infraestrutura \ref{fig:res_global_se} podemos traçar paralelos ao desempenho de cada cluster, onde aquele com melhor nota também é o que apresenta maiores indicadores (\textit{cluster 1}). Outra relação pode ser feita com a presença de laboratórios de informática, o que indica a relevância da infraestrutura para o aprendizado em TIC.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=.7\textwidth]{images/res_global_vn.png}
-\caption{Indicadores socioeconômicos de vinculação agrupados por \textit{cluster}}
+\includegraphics[width=1\textwidth]{images/res_global_vn.png}
+\caption{Indicadores socioeconômicos de vinculação agrupados por \textit{cluster} (desconsiderando os \textit{cluster} 3 e 5 identificados como \textit{outliers})}
 \label{fig:res_global_vn}
 \end{figure}
 
 Fatores como vinculações da instituição (figura \ref{fig:res_global_vn}) servem como um indicadores relevantes pois refletem também condições das infraestrutura e dos estudantes. A localização diferenciada se refere a escolas presentes em área de assentamento, terras indígenas, quilombos e outras comunidades tradicionais que por muitas vezes são acometidas por um défice estrutural e instabilidades na presença/demarcação de seus territórios.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=.49\textwidth]{images/res_global_er.png}
-\includegraphics[width=.49\textwidth]{images/res_global_qt.png}
-\caption{Indicadores socioeconômicos demográficos agrupados por \textit{cluster}}
+\includegraphics[width=.9\textwidth]{images/res_global_er.png}\\
+\includegraphics[width=.9\textwidth]{images/res_global_qt.png}
+\caption{Indicadores socioeconômicos demográficos agrupados por \textit{cluster} (desconsiderando os \textit{cluster} 3 e 5 identificados como \textit{outliers})}
 \label{fig:res_global_er}
 \end{figure}
 
 Ao correlacionar os indicadores étnico-raciais e de ingresso (figuras \ref{fig:res_global_er} e \ref{fig:res_global_in}), observa-se uma distinção clara entre os perfis dos \textit{clusters}. Os \textit{clusters 1} e \textit{2} (Instituto Técnico de Excelência e Rede Técnica), que apresenta os melhores indicadores de infraestrutura, destacam-se por seu alto índice de seletividade e reserva. Em contrapartida, o \textit{cluster 4} (Grande Centro) demonstra uma configuração social distinta: é o grupo com a maior proporção de alunos pretos e pardos, além de concentrar a maior fatia de ingressantes via EJA. Esses dados sugerem que, enquanto as instituições de excelência técnica tendem a ser mais homogêneas e seletivas, os grande centro atendem a uma população mais diversa racialmente e com maior demanda por modalidades de ensino voltadas para a inclusão e a educação de jovens e adultos.
 
 Partindo das médias das notas consideradas \textit{outliers} em cada \textit{cluster} optou-se por filtrar os resultados para a região de Belo Horizonte (Minas Gerais), considerando-se uma IES da capital mineira como protagonista da aplicação do resultado desta pesquisa. Assim foram identificadas $6$ escolas para uma possível intervenção: 1. Colégio Tiradentes PMMG Unidade Argentino Madeira (\textit{Cluster 4}), 2. Escola Estadual Deputado Alvaro Salles (\textit{Cluster 4}), 3. Colégio Militar de Belo Horizonte (\textit{Cluster 4}), 4. Colégio Tiradentes PMMG Gameleira (\textit{Cluster 4}), 5. Escola Estadual Síria Marques da Silva (\textit{Cluster 0}) e 6. Escola Estadual Margarida de Mello Prado (\textit{Cluster 0}), suas médias podem ser vistas pela tabela \ref{tab:res_outliers}.
+
+\pagebreak
+
+Importante observar que, como demonstrado na figura \ref{fig:res_global_vn}, o \textit{cluster 4} se destaca por apresentar a maior taxa de vinculação à segurança pública, o que se evidencia nos resultados: das $4$ escolas classificadas nesse grupo, $3$ confirmam essa relação. Na figura \ref{fig:res_outliers_er}, é possível notar um paralelo demográfico com as vinculações das instituições, indicando possíveis tendências a serem aprofundadas no município em questão. Nesse aspecto, as escolas estaduais Deputado Alvaro Salles, Síria Marques da Silva e Margarida de Mello Prado apresentam um contraste em relação às demais instituições do conjunto, configurando-se como um foco para estudo.
 
 \begin{table}[htbp]
 \centering
@@ -259,16 +236,12 @@ $0$ & $72$ & \makecell[c]{Escola Estadual\\Margarida de\\Mello Prado} & $154$ \\
 \label{tab:res_outliers}
 \end{table}
 
-Importante observar que, como demonstrado na figura \ref{fig:res_global_vn}, o \textit{cluster 4} se destaca por apresentar a maior taxa de vinculação à segurança pública, o que se evidencia nos resultados: das $4$ escolas classificadas nesse grupo, $3$ confirmam essa relação. Na figura \ref{fig:res_outliers_er}, é possível notar um paralelo demográfico com as vinculações das instituições, indicando possíveis tendências a serem aprofundadas no município em questão. Nesse aspecto, as escolas estaduais Deputado Alvaro Salles, Síria Marques da Silva e Margarida de Mello Prado apresentam um contraste em relação às demais instituições do conjunto, configurando-se como um foco para estudo.
-
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=.7\textwidth]{images/res_outliers_er.png}
+\includegraphics[width=1\textwidth]{images/res_outliers_er.png}
 \caption{Indicadores socioeconômicos étnico-raciais agrupados por \textit{outliers}}
 \label{fig:res_outliers_er}
 \end{figure}
-
-\pagebreak
 
 \section{Conclusões e Trabalhos Futuros}
 
@@ -277,8 +250,6 @@ Dentro das propostas do trabalho se demostrou possível a mineração e cruzamen
 Devido a decisão do INEP em conformidade com a LGPD (Lei Geral de Proteção dos Dados) para os microdados do ENEM 2024 \cite{misc:micro_enem} não foi possível incluir no cruzamento informações do questionário socioeconômico. Espera-se que em futuras edições do exame, se disponibilizadas formas de correlacionar essas bases, que o projeto pode ser expandido para incluir múltiplos indicadores para garantir resultados mais específicos e detalhados das instituições identificadas.
 
 Outras possíveis adições ao trabalho incluem: 1. Análise de forma mais profunda nos \textit{outliers} e \textit{clusters} identificados, 2. Possíveis aplicações de outros algoritmos de mineração e 3. O uso das notas de outras provas do exame para diferentes focos de trabalho. Finalmente como principal continuidade para uma IES de Belo Horizonte, um projeto de extensão em desenvolvimento em TIC, nas escolas identificadas, em especial as escolas estaduais Deputado Alvaro Salles, Síria Marques da Silva e Margarida de Mello Prado, pois essas não contem vinculações terceiras que indiquem melhores investimentos e pertencem a conjuntos identificados como aqueles com bom desempenho e com indicadores socioeconômicos mais desfavoráveis.
-
-\pagebreak
 
 \bibliographystyle{sbc}
 \bibliography{sbc-template}
